@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chase Atlantic - Site Fã</title>
+<style>
+  /* Reset e base */
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #7b4397, #dc2430);
+    background-attachment: fixed;
+    color: #fff;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* Brilhos animados */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.15), transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1), transparent 30%);
+    animation: shimmer 15s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes shimmer {
+    0% {background-position: 20% 20%, 80% 80%;}
+    50% {background-position: 80% 80%, 20% 20%;}
+    100% {background-position: 20% 20%, 80% 80%;}
+  }
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 1;
+  }
+  header h1 {
+    font-size: 3.8em;
+    color: #ffe4e1;
+    text-shadow: 2px 2px 8px #9b2a36;
+    margin-bottom: 5px;
+  }
+  header p {
+    font-size: 1.3em;
+    color: #ffd1d1;
+    font-weight: 600;
+  }
+  section {
+    background: rgba(255 255 255 / 0.12);
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    padding: 30px;
+    max-width: 960px;
+    margin: 25px auto;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+    transition: opacity 0.4s ease;
+  }
+  h2 {
+    color: #ffb6b9;
+    margin-bottom: 25px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1.2px;
+    text-shadow: 0 0 5px #d46a6a;
+  }
+  /* Álbuns */
+  .albums {
+    display: flex;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 25px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .album {
+    width: 180px;
+    background: rgba(255 255 255 / 0.25);
+    border-radius: 20px;
+    box-shadow: 0 6px 15px #ff8a8aaa;
+    text-align: center;
+    padding: 20px;
+    cursor: default;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .album img {
+    width: 100%;
+    border-radius: 18px;
+    margin-bottom: 15px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  }
+  .album:hover {
+    transform: scale(1.08);
+    box-shadow: 0 10px 25px #ff6a6aaa;
+  }
+  /* Membros */
+  .members {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .member-card {
+    background: rgba(255 255 255 / 0.3);
+    border-radius: 25px;
+    box-shadow: 0 10px 25px #ff7c7caa;
+    width: 260px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+  }
+  .member-card::after {
+    content: "Clique para saber mais!";
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8em;
+    color: #ffe4e1cc;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .member-card:hover, .member-card:focus {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px #ff8b8bdd;
+  }
+  .member-card:hover::after, .member-card:focus::after {
+    opacity: 1;
+  }
+  .member-card img {
+    width: 100%;
+    border-radius: 22px;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.25));
+    transition: filter 0.3s ease;
+  }
+  .member-card:hover img, .member-card:focus img {
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45));
+  }
+  .member-card h3 {
+    color: #ffc1c1;
+    margin-bottom: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+  }
+  /* Detalhes membros */
+  .member-details {
+    max-width: 750px;
+    margin: 0 auto 50px auto;
+    background: rgba(255 255 255 / 0.3);
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 15px 40px #ff8b8bdd;
+    color: #3e1f1f;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    transition: opacity 0.5s ease;
+  }
+  .member-details.active {
+    display: flex;
+  }
+  .member-details img {
+    width: 280px;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 25px #d46a6a;
+  }
+  .member-details h2 {
+    font-size: 2.8em;
+    margin-bottom: 20px;
+    color: #ff8b8b;
+    text-shadow: 0 0 10px #7a3c3c;
+  }
+  .member-details p {
+    font-size: 1.15em;
+    line-height: 1.6;
+    max-width: 700px;
+    margin-bottom: 25px;
+    color: #5a2d2d;
+  }
+  .member-details ul {
+    list-style-type: square;
+    margin: 0 auto 25px auto;
+    max-width: 500px;
+    color: #7a3c3c;
+    font-weight: 600;
+    text-align: left;
+    padding-left: 20px;
+  }
+  .member-details ul li {
+    margin-bottom: 8px;
+  }
+  /* Galeria exclusiva */
+  .member-gallery {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    max-width: 700px;
+  }
+  .member-gallery img {
+    border-radius: 20px;
+    width: 140px;
+    height: 100px;
+    object-fit: cover;
+    cursor: pointer;
+    box-shadow: 0 6px 20px #d46a6aaa;
+    transition: transform 0.3s ease;
+  }
+  .member-gallery img:hover {
+    transform: scale(1.15);
+  }
+  /* Scrollbar customizada para galeria */
+  .member-gallery::-webkit-scrollbar {
+    height: 8px;
+  }
+  .member-gallery::-webkit-scrollbar-thumb {
+    background: #ff7a7a;
+    border-radius: 8px;
+  }
+  /* Botão voltar */
+  .btn-back {
+    background: #ff6a6a;
+    color: white;
+    border: none;
+    padding: 15px 35px;
+    border-radius: 35px;
+    font-size: 1.1em;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px #c14444;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+  .btn-back:hover {
+    background: #d43737;
+    transform: scale(1.05);
+  }
+  /* Comentários */
+  #commentSection {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  #commentForm {
+    max-width: 700px;
+    margin: 0 auto 30px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  #commentForm input, #commentForm textarea {
+    padding: 15px;
+    border-radius: 25px;
+    border: none;
+    font-size: 1em;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #commentForm input {
+    background: #ffd6d6;
+    color: #5a2d2d;
+  }
+  #commentForm textarea {
+    background: #ffbdbd;
+    color: #4a1f1f;
+    resize: vertical;
+  }
+  #commentForm button {
+    width: 180px;
+    align-self: center;
+    background: #d43737;
+    color: white;
+    border: none;
+    padding: 15px 0;
+    border-radius: 30px;
+    font-size: 1.2em;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 15px #b33333;
+    transition: background-color 0.3s ease;
+  }
+  #commentForm button:hover {
+    background: #a22a2a;
+  }
+  .comment {
+    background: rgba(255 255 255 / 0.3);
+    border-radius: 20px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px #c14444bb;
+    color: #330b0b;
+  }
+  .comment strong {
+    color: #7a3c3c;
+    font-weight: 700;
+  }
+  /* Galeria principal */
+  .gallery {
+    max-width: 900px;
+    margin: 0 auto 50px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+    gap: 20px;
+  }
+  .gallery img {
+    width: 100%;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px #c14444bb;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  .gallery img:hover {
+    transform: scale(1.1);
+    filter: brightness(1.1);
+  }
+  /* Acessibilidade e foco */
+  .member-card:focus,
+  .album:focus,
+  button:focus,
+  #commentForm input:focus,
+  #commentForm textarea:focus {
+    outline: 3px solid #ff6a6a;
+    outline-offset: 4px;
+  }
+  /* Nova seção músicas - cards */
+  .music-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 25px;
+    max-width: 960px;
+    margin: 0 auto 50px auto;
+  }
+  .music-card {
+    background: rgba(255 255 255 / 0.15);
+    border-radius: 25px;
+    box-shadow: 0 8px 25px #ff8a8aaa;
+    padding: 20px;
+    text-align: center;
+    cursor: default;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    color: #fff;
+  }
+  .music-card:hover, .music-card:focus {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px #ff7c7cbb;
+    outline: none;
+  }
+  .music-card img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 6px 20px #d46a6aaa;
+  }
+  .music-card h3 {
+    margin-bottom: 12px;
+    color: #ffd6d6;
+    font-weight: 700;
+    font-size: 1.4em;
+    text-shadow: 0 0 10px #ff8a8a;
+  }
+  .music-card p {
+    font-size: 1em;
+    line-height: 1.5;
+    color: #ffe4e4cc;
+    padding: 0 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chase Atlantic</h1>
+  <p>Um site fofo para fãs da banda</p>
+</header>
+
+<section id="mainContent">
+
+  <section>
+    <h2>🎸 História da Banda</h2>
+    <p>Chase Atlantic é uma banda australiana formada por Mitchel Cave, Christian Anthony e Clinton Cave. Começaram em 2014 misturando R&B alternativo, rock e elementos eletrônicos. O som atmosférico, letras introspectivas e visual marcante os levaram a fama global. A banda evoluiu de forma independente, construindo uma legião de fãs por meio de mixtapes e forte presença nas redes sociais.</p>
+  </section>
+
+  <section>
+    <h2>💿 Álbuns</h2>
+    <div class="albums" role="list" aria-label="Álbuns da banda Chase Atlantic">
+      <div class="album" tabindex="0" role="listitem">
+        <img src="ab67616d0000b2735a0c2870f4f309e382d1fad6.jpg" alt="Capa do álbum Chase Atlantic" />
+        <p><strong>Chase Atlantic</strong> (2017)</p>
+      </div>
+      <div class="album" tabindex="0" role="listitem">
+        <img src="phases.jpg" alt="Capa do álbum Phases" />
+        <p><strong>Phases</strong> (2019)</p>
+      </div>
+      <div class="album" tabindex="0" role="listitem">
+        <img src="death.jpg" />
+        <p><strong>Beauty in Death</strong> (2021)</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>👤 Membros da Banda</h2>
+    <div class="members" role="list" aria-label="Membros da banda Chase Atlantic">
+      <div class="member-card" data-member="mitchel" tabindex="0" role="button" aria-pressed="false">
+        <img src="cave.jpg" alt="Foto do Mitchel Cave" />
+        <h3>Mitchel Cave</h3>
+      </div>
+      <div class="member-card" data-member="christian" tabindex="0" role="button" aria-pressed="false">
+        <img src="cristoan.jpg" alt="Foto do Christian Anthony" />
+        <h3>Christian Anthony</h3>
+      </div>
+      <div class="member-card" data-member="clinton" tabindex="0" role="button" aria-pressed="false">
+        <img src="2 (1).jpg" alt="Foto do Clinton Cave" />
+        <h3>Clinton Cave</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nova seção de músicas com imagens e significados -->
+  <section>
+    <h2>🎵 Músicas Famosas e Seus Significados</h2>
+    <div class="music-cards" aria-label="Músicas famosas com capa e significado">
+      <div class="music-card" tabindex="0">
+        <img src="friends.avif" alt="Capa da música Friends" />
+        <h3>Friends</h3>
+        <p>Explora as complexidades dos relacionamentos superficiais, onde emoções profundas são escondidas atrás de uma fachada. É uma reflexão sobre a dificuldade de encontrar conexões verdadeiras.</p>
+      </div>
+      <div class="music-card" tabindex="0">
+        <img src="swin.jpg" alt="Capa da música Swim" />
+        <h3>Swim</h3>
+        <p>Uma metáfora poderosa para se afogar nos vícios e emoções intensas, com um tom sensual e melancólico.</p>
+      </div>
+      <div class="music-card" tabindex="0">
+        <img src="into.jpg" alt="Capa da música Into It" />
+        <h3>Into It</h3>
+        <p>Retrata os altos e baixos da vida noturna, capturando o prazer instantâneo e as consequências emocionais.</p>
+      </div>
+      <div class="music-card" tabindex="0">
+        <img src="right.jpg" alt="Capa da música Right Here" />
+        <h3>Right Here</h3>
+        <p>Fala sobre estar presente e comprometido em um relacionamento, mesmo em meio às dificuldades e desafios.</p>
+      </div>
+      <div class="music-card" tabindex="0">
+        <img src="okay.jpg" alt="Capa da música Okay" />
+        <h3>Okay</h3>
+        <p>Explora sentimentos de insegurança e vulnerabilidade, buscando aceitação pessoal.</p>
+      </div>
+      <div class="music-card" tabindex="0">
+        <img src="talk.jpg" alt="Capa da música Talks" />
+        <h3>Talks</h3>
+        <p>Aborda as dificuldades da comunicação em relacionamentos e as emoções que ficam não ditas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>📸 Galeria</h2>
+    <div class="gallery" aria-label="Galeria de fotos da banda Chase Atlantic">
+      <img src="chase-atlantic.jpg" alt="Chase Atlantic no palco" />
+      <img src="chase-atlantic-zyd04q0fkdobnikq.jpg" alt="Foto da banda Chase Atlantic" />
+      <img src="ab67616d0000b2735a0c2870f4f309e382d1fad6.jpg" alt="Chase Atlantic em estúdio" />
+      <img src="15d146e0070b5aa3275923d73ed98aedf7147939r1-736-736v2_hq.jpg" alt="Banda Chase Atlantic em show" />
+      <img src="0x1900-000000-80-0-0.jpg" alt="Chase Atlantic em ensaio" />
+    </div>
+  </section>
+
+  <section id="commentsSection">
+    <h2>💬 Comentários</h2>
+    <form id="commentForm" aria-label="Formulário para enviar comentários">
+      <input type="text" name="username" placeholder="Seu nome" aria-label="Nome do usuário" required />
+      <textarea name="comment" placeholder="Seu comentário" rows="4" aria-label="Comentário" required></textarea>
+      <button type="submit">Enviar</button>
+    </form>
+    <div id="commentSection" aria-live="polite" aria-relevant="additions"></div>
+  </section>
+
+</section>
+
+<!-- Páginas dos membros -->
+<section id="mitchel" class="member-details" aria-hidden="true">
+  <img src="cave.jpg" alt="Mitchel Cave" />
+  <h2>Mitchel Cave</h2>
+  <p>Mitchel é vocalista e guitarrista principal da banda. Ele é conhecido por sua voz única e a habilidade de compor letras profundas e emotivas.</p>
+  <p>Além da música, Mitchel também contribui na produção e no design visual da banda, criando o estilo marcante do grupo.</p>
+  <h3>Músicas Destacadas</h3>
+  <ul>
+    <li>Friends</li>
+    <li>Stuck</li>
+    <li>Looking for Love</li>
+  </ul>
+  <h3>Galeria de Fotos</h3>
+  <div class="member-gallery" role="list">
+    <img src="cave 1.jpg" alt="Mitchel Cave 1" role="listitem" />
+    <img src="cave 2.jpg" alt="Mitchel Cave 2" role="listitem" />
+    <img src="cave 3.jpg" alt="Mitchel Cave 3" role="listitem" />
+  </div>
+  <button class="btn-back" aria-label="Voltar para a página principal">Voltar</button>
+</section>
+
+<section id="christian" class="member-details" aria-hidden="true">
+  <img src="cristoan.jpg" alt="Christian Anthony" />
+  <h2>Christian Anthony</h2>
+  <p>Christian é baixista, vocalista, produtor e compositor da banda. Sua paixão pela produção musical ajuda a moldar o som atmosférico e eletrônico característico do grupo.</p>
+  <h3>Músicas Destacadas</h3>
+  <ul>
+    <li>Swim</li>
+    <li>Talks</li>
+    <li>Right Here</li>
+  </ul>
+  <h3>Galeria de Fotos</h3>
+  <div class="member-gallery" role="list">
+    <img src="c1.jpg" alt="Christian Anthony 1" role="listitem" />
+    <img src="c2.jpg" alt="Christian Anthony 2" role="listitem" />
+    <img src="c3.jpg" alt="Christian Anthony 3" role="listitem" />
+  </div>
+  <button class="btn-back" aria-label="Voltar para a página principal">Voltar</button>
+</section>
+
+<section id="clinton" class="member-details" aria-hidden="true">
+  <img src="2 (1).jpg" alt="Clinton Cave" />
+  <h2>Clinton Cave</h2>
+  <p>Clinton é baterista e produtor da banda. Seu estilo e produção são fundamentais para o som e a energia das músicas do Chase Atlantic.</p>
+  <p>Como irmão de Mitchel, sua colaboração estreita é essencial para a química da banda.</p>
+  <h3>Músicas Destacadas</h3>
+  <ul>
+    <li>Into It</li>
+    <li>Swim</li>
+    <li>Okay</li>
+  </ul>
+  <h3>Galeria de Fotos</h3>
+  <div class="member-gallery" role="list">
+    <img src="clinton-cave-2.webp" alt="Clinton Cave 1" role="listitem" />
+    <img src="3.jpg" alt="Clinton Cave 2" role="listitem" />
+    <img src="2.jpg" alt="Clinton Cave 3" role="listitem" />
+  </div>
+  <button class="btn-back" aria-label="Voltar para a página principal">Voltar</button>
+</section>
+
+<script>
+  // Navegação entre membros
+  const membersCards = document.querySelectorAll('.member-card');
+  const memberDetails = document.querySelectorAll('.member-details');
+  const mainContent = document.getElementById('mainContent');
+
+  function showMember(id) {
+    mainContent.style.opacity = '0';
+    setTimeout(() => {
+      mainContent.style.display = 'none';
+      memberDetails.forEach(section => {
+        if(section.id === id) {
+          section.style.display = 'flex';
+          section.classList.add('active');
+          section.setAttribute('aria-hidden', 'false');
+        } else {
+          section.style.display = 'none';
+          section.classList.remove('active');
+          section.setAttribute('aria-hidden', 'true');
+        }
+      });
+      mainContent.style.opacity = '1';
+    }, 400);
+  }
+
+  membersCards.forEach(card => {
+    card.addEventListener('click', () => {
+      showMember(card.dataset.member);
+      history.pushState(null, '', `#${card.dataset.member}`);
+    });
+    card.addEventListener('keydown', e => {
+      if(e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        showMember(card.dataset.member);
+        history.pushState(null, '', `#${card.dataset.member}`);
+      }
+    });
+  });
+
+  // Botão voltar
+  const backButtons = document.querySelectorAll('.btn-back');
+  backButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      memberDetails.forEach(section => {
+        section.style.display = 'none';
+        section.classList.remove('active');
+        section.setAttribute('aria-hidden', 'true');
+      });
+      mainContent.style.display = 'block';
+      mainContent.style.opacity = '1';
+      history.pushState(null, '', ' ');
+    });
+  });
+
+  // Comentários simples com localStorage
+  const commentForm = document.getElementById('commentForm');
+  const commentSection = document.getElementById('commentSection');
+
+  function loadComments() {
+    let comments = JSON.parse(localStorage.getItem('chaseComments') || '[]');
+    commentSection.innerHTML = '';
+    comments.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'comment';
+      div.innerHTML = `<strong>${c.user}:</strong> <p>${c.text}</p>`;
+      commentSection.appendChild(div);
+    });
+  }
+  loadComments();
+
+  commentForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const user = commentForm.username.value.trim();
+    const text = commentForm.comment.value.trim();
+    if(user && text) {
+      let comments = JSON.parse(localStorage.getItem('chaseComments') || '[]');
+      comments.push({user, text});
+      localStorage.setItem('chaseComments', JSON.stringify(comments));
+      loadComments();
+      commentForm.reset();
+    }
+  });
+
+  // Para abrir direto pela URL com #member
+  window.addEventListener('load', () => {
+    const hash = window.location.hash.replace('#', '');
+    if(hash && document.getElementById(hash)) {
+      showMember(hash);
+    }
+  });
+</script>
+
+</body>
+</html>
